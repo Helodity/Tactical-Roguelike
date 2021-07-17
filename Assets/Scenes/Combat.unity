@@ -564,7 +564,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 524841258}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 17839325dd343da4bb91404565f3fc38, type: 3}
   m_Name: 
@@ -816,8 +816,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f000e9e67685e5649a6d8e45820fc8d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Width: 15
-  Height: 9
+  Width: 20
+  Height: 10
   GrassTile: {fileID: -8100198083701285278, guid: df26237d9db26494abb4b8a5cc1dedf6, type: 3}
   MountainTile: {fileID: 157338230090087255, guid: f57e33f46365ae34abd57b7603677c5f, type: 3}
   SpawnTile: {fileID: -7734838793712787518, guid: f48864e5f3b1b0b4693cdc668e1a5462, type: 3}
