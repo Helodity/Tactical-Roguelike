@@ -57,7 +57,7 @@ public class GridManager : MonoBehaviour
     if(PointIsWithinHeroSpawn(x, y))
       return SpawnTile;
 
-    var toSpawn = !CurrentMap.ImpassablePositions.Contains(new Vector2Int(x,y)) ? GrassTile : MountainTile;
+    var toSpawn = !CurrentMap.ImpassablePoints.Contains(new Vector2Int(x,y)) ? GrassTile : MountainTile;
 
     return toSpawn;
   }
@@ -66,43 +66,14 @@ public class GridManager : MonoBehaviour
       return true;
     return false;
   }
+
+  //Tile Getters
   public Tile GetPlayerSpawnTile() {
     return Tiles.Where(t => PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsWalkable).OrderBy(t => Random.value).First().Value;
   }
   public Tile GetEnemySpawnTile() {
     return Tiles.Where(t => !PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsWalkable).OrderBy(t => Random.value).First().Value;
   }
-  List<Vector2Int> GenerateRooms() {
-    List<Vector2Int> output = new List<Vector2Int>();
-    List<Vector2Int> roomCenters = new List<Vector2Int>();
-    for(int roomNum = 0; roomNum < RoomAmount; roomNum++) {
-      Vector2Int curCenter = new Vector2Int(Random.Range(0, Width), Random.Range(0, Height));
-      roomCenters.Add(curCenter);
-
-      List<Vector2Int> curRoom = new List<Vector2Int>();
-      curRoom.Add(curCenter);
-
-      for(int i = 0; i < MaxRoomArea; i++) {
-        Vector2Int selectedTile = curRoom.OrderBy(t => Random.value).First();
-        Vector2Int newTile = GetAdjacentPositions(selectedTile).OrderBy(t => Random.value).First();
-
-        if(output.Contains(newTile) || curRoom.Contains(newTile))
-          continue;
-
-        if(newTile != null)
-          curRoom.Add(newTile);
-      }
-
-      foreach(Vector2Int pos in curRoom) {
-        if(!output.Contains(pos))
-          output.Add(pos);
-      }
-
-    }
-    return output;
-  }
-
-  //Tile Getters
   public Tile GetTileAtPosition(Vector2 pos) {
     if(Tiles.TryGetValue(pos, out var tile)) return tile;
     return null;
@@ -121,61 +92,7 @@ public class GridManager : MonoBehaviour
     return adjacentTiles;
   }
 
-  //Returns All tiles that can be reached from this point
-  public List<Vector2Int> GetReachablePositions(Vector2Int pos) {
-    Queue<Vector2Int> toCheck = new Queue<Vector2Int>();
-    List<Vector2Int> positions = new List<Vector2Int>();
-
-    toCheck.Enqueue(pos);
-
-    while(toCheck.Count > 0) {
-      Vector2Int curPos = toCheck.Dequeue();
-
-      positions.Add(curPos);
-
-      List<Vector2Int> adjacentTiles = GetAdjacentPositions(curPos);
-      foreach(Vector2Int p in adjacentTiles) {
-        if(positions.Contains(p) || toCheck.Contains(p))
-          continue;
-        
-        if(CurrentMap.ImpassablePositions.Contains(p))
-          continue;
-
-        toCheck.Enqueue(p);
-      }
-
-
-    }
-    return positions;
-  }
-  public List<Tile> FloodFill(Tile tile) {
-    Queue<Tile> toCheck = new Queue<Tile>();
-    List<Tile> tiles = new List<Tile>();
-
-    toCheck.Enqueue(tile);
-
-    while(toCheck.Count > 0) {
-      Tile curTile = toCheck.Dequeue();
-
-      tiles.Add(curTile);
-
-      List<Tile> adjacentTiles = GetAdjacentTiles(curTile);
-      foreach(Tile t in adjacentTiles) {
-        if(tiles.Contains(t) || toCheck.Contains(t))
-          continue;
-
-        if(t.WalkCost == -1)
-          continue;
-
-        toCheck.Enqueue(t);
-      }
-
-
-    }
-    return tiles;
-  }
-
-  //Modified version of FloodFill(), but with a range
+  //Based from floodfill
   public List<Tile> GetTilesWithinRange(Tile tile, int range, bool includeEnemies = false) {
     Queue<Tile> toCheck = new Queue<Tile>();
     List<Tile> tiles = new List<Tile>();
