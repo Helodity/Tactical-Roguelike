@@ -53,7 +53,7 @@ public class BaseUnit : MonoBehaviour
       AttackableTiles = GetTilesWithinRange(0);
     }
   }
-  //This is shittly optimized, causes a lag spike when range > 10
+
   public List<Tile> GetTilesWithinRange(int range, bool includeEnemies = false) {
     return GridManager.Instance.GetTilesWithinRange(OccupiedTile, range, includeEnemies);
   }

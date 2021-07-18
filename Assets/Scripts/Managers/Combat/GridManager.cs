@@ -8,9 +8,11 @@ public class GridManager : MonoBehaviour
   public static GridManager Instance;
 
 
+  [SerializeField] Map CurrentMap;
+
   [SerializeField] public int Width, Height;
 
-  //TODO: add each type of tile here
+  //TODO: add each type of tile here, move to themes when they are added
   [SerializeField] private Tile GrassTile, MountainTile, SpawnTile;
 
   [SerializeField] private Transform CameraTransform;
@@ -20,28 +22,20 @@ public class GridManager : MonoBehaviour
   [SerializeField] int RoomAmount;
   [SerializeField] int MaxRoomArea;
 
-  List<Vector2Int> RoomTiles = new List<Vector2Int>();
-
-
   private Dictionary<Vector2, Tile> Tiles;
-  private Vector2Int HeroSpawn;
 
   void Awake() {
     if(Instance == null)
       Instance = this;
     else
       Destroy(gameObject);
-
-    HeroSpawn = new Vector2Int(2, 2);
   }
 
   //Map Generation / Spawning
-  //TODO: Make sure that units aren't blocked off
   public void GenerateGrid() {
     Tiles = new Dictionary<Vector2, Tile>();
 
-    HeroSpawn = new Vector2Int(5, 5);
-    RoomTiles = GenerateRooms();
+    CurrentMap = new Map(Width, Height, RoomAmount, MaxRoomArea);
 
     for(int x = 0; x < Width; x++) {
       for(int y = 0; y < Height; y++) {
@@ -57,17 +51,18 @@ public class GridManager : MonoBehaviour
 
     CameraTransform.transform.position = new Vector3((float)Width / 2 - 0.5f, (float)Height / 2 - 0.5f, -10);
   }
+
   public Tile GetTileToGenerate(int x, int y) {
 
     if(PointIsWithinHeroSpawn(x, y))
       return SpawnTile;
 
-    var toSpawn = !RoomTiles.Contains(new Vector2Int(x,y)) ? GrassTile : MountainTile;
+    var toSpawn = !CurrentMap.ImpassablePositions.Contains(new Vector2Int(x,y)) ? GrassTile : MountainTile;
 
     return toSpawn;
   }
   public bool PointIsWithinHeroSpawn(int x, int y) {
-    if(x <= HeroSpawn.x + 1 && x >= HeroSpawn.x - 1 && y <= HeroSpawn.y + 1 && y >= HeroSpawn.y - 1)
+    if(x <= CurrentMap.HeroSpawn.x + 1 && x >= CurrentMap.HeroSpawn.x - 1 && y <= CurrentMap.HeroSpawn.y + 1 && y >= CurrentMap.HeroSpawn.y - 1)
       return true;
     return false;
   }
@@ -125,32 +120,85 @@ public class GridManager : MonoBehaviour
       adjacentTiles.Add(GetTileAtPosition(new Vector2(tile.Position.x, tile.Position.y + 1)));
     return adjacentTiles;
   }
-  public List<Tile> GetTilesWithinRange(Tile tile, int range, bool includeEnemies = false) {
+
+  //Returns All tiles that can be reached from this point
+  public List<Vector2Int> GetReachablePositions(Vector2Int pos) {
+    Queue<Vector2Int> toCheck = new Queue<Vector2Int>();
+    List<Vector2Int> positions = new List<Vector2Int>();
+
+    toCheck.Enqueue(pos);
+
+    while(toCheck.Count > 0) {
+      Vector2Int curPos = toCheck.Dequeue();
+
+      positions.Add(curPos);
+
+      List<Vector2Int> adjacentTiles = GetAdjacentPositions(curPos);
+      foreach(Vector2Int p in adjacentTiles) {
+        if(positions.Contains(p) || toCheck.Contains(p))
+          continue;
+        
+        if(CurrentMap.ImpassablePositions.Contains(p))
+          continue;
+
+        toCheck.Enqueue(p);
+      }
+
+
+    }
+    return positions;
+  }
+  public List<Tile> FloodFill(Tile tile) {
+    Queue<Tile> toCheck = new Queue<Tile>();
     List<Tile> tiles = new List<Tile>();
-    List<Tile> searchedTiles = new List<Tile>();
-    Queue<Tile> toSearch = new Queue<Tile>();
 
-    Dictionary<Vector2, int> tileCosts = new Dictionary<Vector2, int>();
+    toCheck.Enqueue(tile);
 
-    toSearch.Enqueue(tile);
-    tileCosts.Add(tile.Position, 0);
-    int whileLoops = 0;
-    int forachLoops = 0;
+    while(toCheck.Count > 0) {
+      Tile curTile = toCheck.Dequeue();
 
-    while(toSearch.Count > 0) {
-      whileLoops++;
-      Tile curTile = toSearch.Dequeue();
-      searchedTiles.Add(curTile);
-      tileCosts.TryGetValue(curTile.Position, out int curTileCost);
+      tiles.Add(curTile);
+
+      List<Tile> adjacentTiles = GetAdjacentTiles(curTile);
+      foreach(Tile t in adjacentTiles) {
+        if(tiles.Contains(t) || toCheck.Contains(t))
+          continue;
+
+        if(t.WalkCost == -1)
+          continue;
+
+        toCheck.Enqueue(t);
+      }
+
+
+    }
+    return tiles;
+  }
+
+  //Modified version of FloodFill(), but with a range
+  public List<Tile> GetTilesWithinRange(Tile tile, int range, bool includeEnemies = false) {
+    Queue<Tile> toCheck = new Queue<Tile>();
+    List<Tile> tiles = new List<Tile>();
+    Dictionary<Tile, int> tileCosts = new Dictionary<Tile, int>();
+
+    toCheck.Enqueue(tile);
+    tileCosts.Add(tile, 0);
+
+    while(toCheck.Count > 0) {
+      Tile curTile = toCheck.Dequeue();
+      tileCosts.TryGetValue(curTile, out int curTileCost);
+
+      tiles.Add(curTile);
 
       if(curTileCost >= range)
         continue;
 
       List<Tile> adjacentTiles = GetAdjacentTiles(curTile);
-
       foreach(Tile t in adjacentTiles) {
-        forachLoops++;
-        if(searchedTiles.Contains(t) || t.WalkCost == -1)
+        if(tiles.Contains(t) || toCheck.Contains(t))
+          continue;
+
+        if(t.WalkCost == -1)
           continue;
 
         if(t.OccupiedUnit != null && t.OccupiedUnit != this && t.OccupiedUnit.Team != tile.OccupiedUnit.Team) {
@@ -158,20 +206,21 @@ public class GridManager : MonoBehaviour
             tiles.Add(t);
           continue;
         }
-
         int newTileCost = t.WalkCost + curTileCost;
-        if(!tileCosts.ContainsKey(t.Position)) {
-          tileCosts.Add(t.Position, newTileCost);
+        if(!tileCosts.ContainsKey(t)) {
+          tileCosts.Add(t, newTileCost);
           tiles.Add(t);
         }
 
         if(newTileCost < range)
-          toSearch.Enqueue(t);
+          toCheck.Enqueue(t);
       }
+
 
     }
     return tiles;
   }
+
   public List<Vector2Int> GetAdjacentPositions(Vector2Int pos) {
     var adjacentPositions = new List<Vector2Int>();
 
