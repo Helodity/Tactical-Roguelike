@@ -51,8 +51,7 @@ public class GridManager : MonoBehaviour
 
     CameraTransform.transform.position = new Vector3((float)Width / 2 - 0.5f, (float)Height / 2 - 0.5f, -10);
   }
-
-  public Tile GetTileToGenerate(int x, int y) {
+  Tile GetTileToGenerate(int x, int y) {
 
     if(PointIsWithinHeroSpawn(x, y))
       return SpawnTile;
@@ -61,7 +60,7 @@ public class GridManager : MonoBehaviour
 
     return toSpawn;
   }
-  public bool PointIsWithinHeroSpawn(int x, int y) {
+  bool PointIsWithinHeroSpawn(int x, int y) {
     if(x <= CurrentMap.HeroSpawn.x + 1 && x >= CurrentMap.HeroSpawn.x - 1 && y <= CurrentMap.HeroSpawn.y + 1 && y >= CurrentMap.HeroSpawn.y - 1)
       return true;
     return false;

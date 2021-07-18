@@ -9,7 +9,7 @@ public class BaseUnit : MonoBehaviour
   public int MoveSpeed;
   public int AttackRange;
 
-  SpriteRenderer Renderer;
+  private SpriteRenderer UnitRenderer;
   [SerializeField] SpriteRenderer TeamRingRenderer;
 
   public Tile OccupiedTile;
@@ -22,7 +22,7 @@ public class BaseUnit : MonoBehaviour
   public bool HasAttacked;
 
   private void Awake() {
-    Renderer = GetComponent<SpriteRenderer>();
+    UnitRenderer = GetComponent<SpriteRenderer>();
   }
 
   public void SetData(ScriptableUnit data) {
@@ -30,12 +30,35 @@ public class BaseUnit : MonoBehaviour
     Team = data.Team;
     MoveSpeed = data.MoveSpeed;
     AttackRange = data.AttackRange;
-    Renderer.sprite = data.Sprite;
+    UnitRenderer.sprite = data.Sprite;
 
     if(Team == Team.Player)
       TeamRingRenderer.color = new Color(0, 0, 255);
     else
       TeamRingRenderer.color = new Color(255, 0, 0);
+  }
+
+  public void StartHighlight() {
+
+  }
+  public void EndHighlight() {
+
+  }
+  public void Select() {
+    SetAccessibleTiles();
+    ShowTiles(true);
+  }
+  public void Deselect() {
+    ShowTiles(false);
+  }
+
+  public void ShowTiles(bool toShow) {
+    foreach(Tile t in AttackableTiles) {
+      if(WalkableTiles.Contains(t))
+        t.ShowWalkable(toShow);
+      else
+        t.ShowAttackable(toShow);
+    }
   }
 
   public void SetAccessibleTiles() {
@@ -131,7 +154,6 @@ public class BaseUnit : MonoBehaviour
     t.SetUnit(this);
     OccupiedTile = t;
   }
-
 }
 
 public enum ActionType {

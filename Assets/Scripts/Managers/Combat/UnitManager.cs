@@ -85,27 +85,11 @@ public class UnitManager : MonoBehaviour
   }
   public void SetSelectedUnit(BaseUnit unit) {
     if(SelectedPlayer != null)
-      HighlightTiles(false);
+      SelectedPlayer.Deselect();
+    if(unit != null)
+      unit.Select();
+
     SelectedPlayer = unit;
-    if(SelectedPlayer != null) {
-      SelectedPlayer.SetAccessibleTiles();
-      HighlightTiles(true);
-    }
-  }
-  public void HighlightTiles(bool showHighlight) {
-    foreach(Tile t in SelectedPlayer.AttackableTiles) {
-
-      if(!showHighlight) {
-        t.ShowWalkable(false);
-        t.ShowAttackable(false);
-        continue;
-      }
-
-      if(SelectedPlayer.WalkableTiles.Contains(t))
-        t.ShowWalkable(showHighlight);
-      else
-        t.ShowAttackable(showHighlight);
-    }
   }
   public void ResetPlayerUnits() {
     for(int i = 0; i < PlayerUnits.Count; i++) {

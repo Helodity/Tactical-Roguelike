@@ -35,10 +35,14 @@ public abstract class Tile : MonoBehaviour
 
   void OnMouseEnter() {
     CursorHighlight.SetActive(true);
+    if(OccupiedUnit != null)
+      OccupiedUnit.StartHighlight();
   }
 
   void OnMouseExit() {
     CursorHighlight.SetActive(false);
+    if(OccupiedUnit != null)
+      OccupiedUnit.EndHighlight();
   }
 
   private void OnMouseDown() {
@@ -63,8 +67,6 @@ public abstract class Tile : MonoBehaviour
       unit.OccupiedTile.OccupiedUnit = null;
     OccupiedUnit = unit;
   }
-
-
   public void ShowWalkable(bool toShow) {
     MovementHighlight.SetActive(toShow);
   }
