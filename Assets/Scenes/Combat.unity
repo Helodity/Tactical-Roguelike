@@ -816,15 +816,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f000e9e67685e5649a6d8e45820fc8d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Width: 20
-  Height: 10
+  Width: 15
+  Height: 8
   GrassTile: {fileID: -8100198083701285278, guid: df26237d9db26494abb4b8a5cc1dedf6, type: 3}
   MountainTile: {fileID: 157338230090087255, guid: f57e33f46365ae34abd57b7603677c5f, type: 3}
   SpawnTile: {fileID: -7734838793712787518, guid: f48864e5f3b1b0b4693cdc668e1a5462, type: 3}
   CameraTransform: {fileID: 524841261}
   TilesParent: {fileID: 507018047}
   RoomAmount: 2
-  MaxRoomArea: 63
+  MaxRoomArea: 43
 --- !u!4 &1525431195
 Transform:
   m_ObjectHideFlags: 0

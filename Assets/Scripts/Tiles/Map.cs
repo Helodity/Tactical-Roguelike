@@ -23,7 +23,7 @@ public class Map {
     ImpassablePoints = new List<Vector2Int>();
     GenerateMap(rooms, maxRoomSize);
   }
-
+  //Bro perlin noise has no reason to work worse than this, surely i can do some scale shit to get a similar thing to this???
   void GenerateMap(int roomAmt, int maxRoomSize) {
     //Generate the "rooms"
     List<Vector2Int> roomCenters = new List<Vector2Int>();
