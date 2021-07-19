@@ -7,7 +7,6 @@ public class GridManager : MonoBehaviour
 {
   public static GridManager Instance;
 
-
   [SerializeField] Map CurrentMap;
 
   [SerializeField] public int Width, Height;
@@ -202,10 +201,10 @@ public class GridManager : MonoBehaviour
         if(evaluated.Contains(adjacent))
           continue;
 
-        int newMoveCost = curTile.PathData.gCost + GetDistanceBetweenTiles(curTile, adjacent) + adjacent.WalkCost;
+        int newMoveCost = curTile.PathData.gCost + GetEstimatedDistance(curTile, adjacent) + adjacent.WalkCost;
         if(!toEvaluate.Contains(adjacent) || newMoveCost < adjacent.PathData.gCost) {
           adjacent.PathData.gCost = newMoveCost;
-          adjacent.PathData.hCost = GetDistanceBetweenTiles(adjacent, endTile);
+          adjacent.PathData.hCost = GetEstimatedDistance(adjacent, endTile);
           adjacent.PathData.PreviousTile = curTile;
 
           if(!toEvaluate.Contains(adjacent))
@@ -217,11 +216,25 @@ public class GridManager : MonoBehaviour
 
     return false;
   }
-  public int GetDistanceBetweenTiles(Tile startTile, Tile targetTile) {
+  int GetEstimatedDistance(Tile startTile, Tile targetTile) {
     int y = Mathf.Abs(startTile.Position.y - targetTile.Position.y);
     int x = Mathf.Abs(startTile.Position.x - targetTile.Position.x);
     return x + y;
   }
+
+  public int DistanceBetween(Tile startTile, Tile endTile, out Stack<Tile> path) {
+    if(PathfindToTile(startTile, endTile, out Stack<Tile> p)) {
+      path = p;
+      int distance = 0;
+      while(p.Count > 0) {
+        distance += p.Pop().WalkCost;
+      }
+      return distance;
+    }
+    path = new Stack<Tile>();
+    return -1;
+  }
+
   public Tile GetClosestNeighborOfTile(Tile startTile, Tile checkTile, int range = 1) {
 
     List<Tile> neighbors = GetTilesWithinRange(checkTile, range, true);

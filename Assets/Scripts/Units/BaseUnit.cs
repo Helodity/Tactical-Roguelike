@@ -87,7 +87,6 @@ public class BaseUnit : MonoBehaviour
     HasMoved = HasAttacked = false;
   }
   public void TakeDamage(int amount) {
-    Debug.Log("Damage");
     UnitManager.Instance.RemoveUnit(this);
     Destroy(gameObject);
   }
