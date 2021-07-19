@@ -15,11 +15,10 @@ public class CombatAI : MonoBehaviour
 
     SetIntention();
     Tile targetTile = null;
+    Stack<Tile> path = new Stack<Tile>();
     if(Intention == Intention.Attack) {
       int minDistance = int.MaxValue;
-
       List<BaseUnit> units = UnitManager.Instance.ActiveUnits;
-      Stack<Tile> path = new Stack<Tile>();
       foreach(BaseUnit u in units) {
         if(u.Team == unit.Team)
           continue;
@@ -33,10 +32,12 @@ public class CombatAI : MonoBehaviour
           path = curPath;
         }
       }
+    }
+
+
+    if(targetTile != null) {
       if(!unit.AttackableTiles.Contains(targetTile))
         targetTile = GridManager.Instance.TraversePath(path, unit.MoveSpeed);
-    }
-    if(targetTile != null) {
       yield return StartCoroutine(unit.StartAction(targetTile));
     }
 

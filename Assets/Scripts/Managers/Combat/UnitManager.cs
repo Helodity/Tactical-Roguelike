@@ -9,7 +9,7 @@ public class UnitManager : MonoBehaviour
 
   [SerializeField] BaseUnit UnitPrefab; 
 
-  private List<ScriptableUnit> Units;
+  private List<ScriptableUnit> SpawnableUnits;
 
   public BaseUnit SelectedPlayer; 
 
@@ -30,7 +30,7 @@ public class UnitManager : MonoBehaviour
     else
       Destroy(gameObject);
 
-    Units = Resources.LoadAll<ScriptableUnit>("Units").ToList();
+    SpawnableUnits = Resources.LoadAll<ScriptableUnit>("Units").ToList();
   }
 
   private void Start() {
@@ -89,7 +89,7 @@ public class UnitManager : MonoBehaviour
     return units.OrderBy(u => Random.value).First();
   }
   protected List<ScriptableUnit> GetUnits(Team team) {
-    return Units.Where(u => u.Team == team).ToList();
+    return SpawnableUnits.Where(u => u.Team == team).ToList();
   }
   public void SetSelectedUnit(BaseUnit unit) {
     if(SelectedPlayer != null)

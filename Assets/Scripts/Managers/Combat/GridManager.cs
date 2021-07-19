@@ -11,8 +11,7 @@ public class GridManager : MonoBehaviour
 
   [SerializeField] public int Width, Height;
 
-  //TODO: add each type of tile here, move to themes when they are added
-  [SerializeField] private Tile GrassTile, MountainTile, SpawnTile;
+  public List<Theme> UsableThemes;
 
   [SerializeField] private Transform CameraTransform;
   [SerializeField] private Transform TilesParent;
@@ -28,13 +27,16 @@ public class GridManager : MonoBehaviour
       Instance = this;
     else
       Destroy(gameObject);
+
+    UsableThemes = Resources.LoadAll<Theme>("Themes").ToList();
   }
 
   //Map Generation / Spawning
   public void GenerateGrid() {
     Tiles = new Dictionary<Vector2, Tile>();
 
-    CurrentMap = new Map(Width, Height, RoomAmount, MaxRoomArea);
+    if(CurrentMap == null)
+      CurrentMap = new Map(Width, Height, RoomAmount, MaxRoomArea);
 
     for(int x = 0; x < Width; x++) {
       for(int y = 0; y < Height; y++) {
@@ -52,25 +54,20 @@ public class GridManager : MonoBehaviour
   }
   Tile GetTileToGenerate(int x, int y) {
 
-    if(PointIsWithinHeroSpawn(x, y))
-      return SpawnTile;
+    if(CurrentMap.PointIsWithinHeroSpawn(x, y))
+      return CurrentMap.Theme.SpawnTile;
 
-    var toSpawn = !CurrentMap.ImpassablePoints.Contains(new Vector2Int(x,y)) ? GrassTile : MountainTile;
+    var toSpawn = !CurrentMap.ImpassablePoints.Contains(new Vector2Int(x,y)) ? CurrentMap.Theme.BasicTile : CurrentMap.Theme.ImpassableTile;
 
     return toSpawn;
-  }
-  bool PointIsWithinHeroSpawn(int x, int y) {
-    if(x <= CurrentMap.HeroSpawn.x + 1 && x >= CurrentMap.HeroSpawn.x - 1 && y <= CurrentMap.HeroSpawn.y + 1 && y >= CurrentMap.HeroSpawn.y - 1)
-      return true;
-    return false;
   }
 
   //Tile Getters
   public Tile GetPlayerSpawnTile() {
-    return Tiles.Where(t => PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => CurrentMap.PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
   }
   public Tile GetEnemySpawnTile() {
-    return Tiles.Where(t => !PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => !CurrentMap.PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
   }
   public Tile GetTileAtPosition(Vector2 pos) {
     if(Tiles.TryGetValue(pos, out var tile)) return tile;
@@ -163,9 +160,10 @@ public class GridManager : MonoBehaviour
   /// <param name="foundPath"></param>
   /// <returns>True if the path was found, false if there is no path</returns>
   public bool PathfindToTile(Tile startTile, Tile endTile, out Stack<Tile> foundPath) {
-
     foundPath = new Stack<Tile>();
 
+    if(endTile == null)
+      return false;
     if(startTile == endTile)
       return true;
 
@@ -198,6 +196,8 @@ public class GridManager : MonoBehaviour
       }
 
       foreach(Tile adjacent in GetAdjacentTiles(curTile)) {
+        if(adjacent == null)
+          continue;
         if(!adjacent.IsPassable(startTile.OccupiedUnit))
           continue;
         if(evaluated.Contains(adjacent))
@@ -218,6 +218,7 @@ public class GridManager : MonoBehaviour
 
     return false;
   }
+
   int GetEstimatedDistance(Tile startTile, Tile targetTile) {
     int y = Mathf.Abs(startTile.Position.y - targetTile.Position.y);
     int x = Mathf.Abs(startTile.Position.x - targetTile.Position.x);

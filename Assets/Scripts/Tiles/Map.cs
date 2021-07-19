@@ -5,22 +5,20 @@ using UnityEngine;
 
 
 public class Map {
-
   public int Width;
   public int Height;
 
   public List<Vector2Int> ImpassablePoints;
-
   public Vector2Int HeroSpawn;
 
-  //TODO: Add map themes (Scriptable objects)
-  //Theme Theme 
+  public Theme Theme;
 
   public Map(int width, int height, int rooms, int maxRoomSize) {
     Width = width;
     Height = height;
     HeroSpawn = new Vector2Int(Random.Range(1, Width - 1), Random.Range(1, Height - 1));
     ImpassablePoints = new List<Vector2Int>();
+    Theme = GridManager.Instance.UsableThemes.OrderBy(r => Random.value).First();
     GenerateMap(rooms, maxRoomSize);
   }
 
@@ -30,6 +28,7 @@ public class Map {
     List<Vector2Int> roomCenters = new List<Vector2Int>();
     for(int roomNum = 0; roomNum < roomAmt; roomNum++) {
       Vector2Int curCenter = new Vector2Int(Random.Range(0, Width), Random.Range(0, Height));
+
       roomCenters.Add(curCenter);
 
       List<Vector2Int> curRoom = new List<Vector2Int>();
@@ -53,6 +52,9 @@ public class Map {
 
     }
 
+    while(ImpassablePoints.Contains(HeroSpawn))
+      HeroSpawn = new Vector2Int(Random.Range(1, Width - 1), Random.Range(1, Height - 1));
+
     //Add any tiles that can't be reached
     List<Vector2Int> accessiblePoints = GetReachablePositions(HeroSpawn);
 
@@ -63,9 +65,16 @@ public class Map {
           ImpassablePoints.Add(point);
       }
     }
-
-    HeroSpawn = accessiblePoints.OrderBy(t => Random.value).First();
   }
+  public bool PointIsWithinHeroSpawn(Vector2Int point) {
+    if(point.x <= HeroSpawn.x + 1 && point.x >= HeroSpawn.x - 1 && point.y <= HeroSpawn.y + 1 && point.y >= HeroSpawn.y - 1)
+      return true;
+    return false;
+  }
+  public bool PointIsWithinHeroSpawn(int x, int y) {
+    return PointIsWithinHeroSpawn(new Vector2Int(x, y));
+  }
+
   public List<Vector2Int> GetReachablePositions(Vector2Int pos) {
     Queue<Vector2Int> toCheck = new Queue<Vector2Int>();
     List<Vector2Int> positions = new List<Vector2Int>();
