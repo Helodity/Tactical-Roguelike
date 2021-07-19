@@ -116,7 +116,7 @@ public class GridManager : MonoBehaviour
         if(t.WalkCost == -1)
           continue;
 
-        if(t.IsWalkable(tile.OccupiedUnit)) {
+        if(t.OccupiedUnit != null && t.OccupiedUnit != this && t.OccupiedUnit.Team != tile.OccupiedUnit.Team) {
           if(includeEnemies)
             tiles.Add(t);
           continue;
