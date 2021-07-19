@@ -37,21 +37,6 @@ public class BaseUnit : MonoBehaviour
     else
       TeamRingRenderer.color = new Color(255, 0, 0);
   }
-
-  public void StartHighlight() {
-
-  }
-  public void EndHighlight() {
-
-  }
-  public void Select() {
-    SetAccessibleTiles();
-    ShowTiles(true);
-  }
-  public void Deselect() {
-    ShowTiles(false);
-  }
-
   public void ShowTiles(bool toShow) {
     foreach(Tile t in AttackableTiles) {
       if(WalkableTiles.Contains(t))
@@ -60,7 +45,6 @@ public class BaseUnit : MonoBehaviour
         t.ShowAttackable(toShow);
     }
   }
-
   public void SetAccessibleTiles() {
     if(!HasMoved) {
       WalkableTiles = GetTilesWithinRange(MoveSpeed);
@@ -76,39 +60,57 @@ public class BaseUnit : MonoBehaviour
       AttackableTiles = GetTilesWithinRange(0);
     }
   }
-
   public List<Tile> GetTilesWithinRange(int range, bool includeEnemies = false) {
     return GridManager.Instance.GetTilesWithinRange(OccupiedTile, range, includeEnemies);
   }
   public bool IsTileAccessible(Tile t) {
     return WalkableTiles.Contains(t) || AttackableTiles.Contains(t);
   }
-  public void ResetActions() {
-    HasMoved = HasAttacked = false;
-  }
   public void TakeDamage(int amount) {
     UnitManager.Instance.RemoveUnit(this);
     Destroy(gameObject);
   }
+  public void SetTile(Tile t) {
+    transform.position = t.transform.position;
+    t.SetUnit(this);
+    OccupiedTile = t;
+  }
 
-  public void StartAction(Tile target) {
+  #region User Input
+  public void StartHighlight() {
+
+  }
+  public void EndHighlight() {
+
+  }
+  public void Select() {
+    SetAccessibleTiles();
+    ShowTiles(true);
+  }
+  public void Deselect() {
+    ShowTiles(false);
+  }
+  #endregion
+
+  #region Actions
+  public IEnumerator StartAction(Tile target) {
     if(WalkableTiles.Contains(target)) {
-      DoAction(ActionType.Move, target);
+      yield return StartCoroutine(DoAction(ActionType.Move, target));
     }
     if(AttackableTiles.Contains(target)) {
       if(target.OccupiedUnit != null && target.OccupiedUnit.Team != Team) {
-        DoAction(ActionType.Attack, target);
+        yield return StartCoroutine(DoAction(ActionType.Attack, target));
       }
     }
   }
-  void DoAction(ActionType action, Tile target) {
+  IEnumerator DoAction(ActionType action, Tile target) {
     switch(action) {
       case ActionType.Move:
-        StartCoroutine(DoMovement(target));
+        yield return StartCoroutine(DoMovement(target));
         HasMoved = true;
         break;
       case ActionType.Attack:
-        StartCoroutine(DoAttack(target));
+        yield return StartCoroutine(DoAttack(target));
         break;
     }
   }
@@ -138,21 +140,10 @@ public class BaseUnit : MonoBehaviour
     t.SetUnit(this);
     OccupiedTile = t;
   }
-
-  public void SetTile(Tile t) {
-    transform.position = t.transform.position;
-    t.SetUnit(this);
-    OccupiedTile = t;
+  public void ResetActions() {
+    HasMoved = HasAttacked = false;
   }
-
-  public void MoveToTile(Tile t) {
-    if(OccupiedTile != null)
-      StartCoroutine(DoMovement(t));
-    else
-      transform.position = t.transform.position;
-    t.SetUnit(this);
-    OccupiedTile = t;
-  }
+  #endregion
 }
 
 public enum ActionType {

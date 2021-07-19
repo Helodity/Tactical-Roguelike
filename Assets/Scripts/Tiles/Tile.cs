@@ -13,7 +13,25 @@ public abstract class Tile : MonoBehaviour
   public BaseUnit OccupiedUnit;
   public PathNode PathData;
 
-  public bool IsWalkable => OccupiedUnit == null && WalkCost > -1;
+  public bool IsWalkable(BaseUnit byUnit) {
+    if(WalkCost == -1)
+      return false;
+
+    if(OccupiedUnit != null && OccupiedUnit.Team != byUnit.Team)
+      return false;
+
+    return true;
+  }
+  public bool IsStandable() {
+    if(WalkCost == -1)
+      return false;
+
+    if(OccupiedUnit != null)
+      return false;
+
+    return true;
+  }
+
   public virtual void Init(int x, int y) {
     SetPosition(x, y);
     InitRenderer();
@@ -56,7 +74,7 @@ public abstract class Tile : MonoBehaviour
     }
     if(UnitManager.Instance.SelectedPlayer != null) {
       if(UnitManager.Instance.SelectedPlayer.IsTileAccessible(this)) {
-        CombatManager.Instance.StartUnitAction(UnitManager.Instance.SelectedPlayer, this);
+        CombatManager.Instance.StartPlayerUnitAction(UnitManager.Instance.SelectedPlayer, this);
       }
     }
     UnitManager.Instance.SetSelectedUnit(null);

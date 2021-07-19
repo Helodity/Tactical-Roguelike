@@ -8,20 +8,38 @@ public class CombatAI : MonoBehaviour
   int Unity; //How much the AI will work with their allies (ex: nearby enemy attacks, this unit will also attack)
   int Variance; //How consistant the AI is
 
-  BaseUnit Unit;
-
   public Intention Intention;
 
-  public void DoAIMove() {
+  public IEnumerator StartAIAction(BaseUnit unit) {
+    unit.SetAccessibleTiles();
+
     SetIntention();
-
-    Tile targetTile;
+    Tile targetTile = null;
     if(Intention == Intention.Attack) {
-      //Find the nearest unit, maybe replace with attack later
+      int minDistance = int.MaxValue;
 
+      List<BaseUnit> units = UnitManager.Instance.ActiveUnits;
+      Stack<Tile> path = new Stack<Tile>();
+      foreach(BaseUnit u in units) {
+        if(u.Team == unit.Team)
+          continue;
+
+        int curDistance = GridManager.Instance.DistanceBetween(unit.OccupiedTile, GridManager.Instance.GetClosestNeighborOfTile(unit.OccupiedTile, u.OccupiedTile, unit.AttackRange), out Stack<Tile> curPath);
+        if(curDistance == -1)
+          continue;
+        if(curDistance < minDistance) {
+          minDistance = curDistance;
+          targetTile = u.OccupiedTile;
+          path = curPath;
+        }
+      }
+      if(!unit.AttackableTiles.Contains(targetTile))
+        targetTile = GridManager.Instance.TraversePath(path, unit.MoveSpeed);
     }
-
-
+    Debug.Log(targetTile);
+    if(targetTile != null) {
+      yield return StartCoroutine(unit.StartAction(targetTile));
+    }
 
   }
 
@@ -39,8 +57,6 @@ public class CombatAI : MonoBehaviour
 
     Intention = Intention.Attack;
   }
-
-
 }
 
 public enum Intention {

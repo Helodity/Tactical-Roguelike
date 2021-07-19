@@ -67,10 +67,10 @@ public class GridManager : MonoBehaviour
 
   //Tile Getters
   public Tile GetPlayerSpawnTile() {
-    return Tiles.Where(t => PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsWalkable).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable()).OrderBy(t => Random.value).First().Value;
   }
   public Tile GetEnemySpawnTile() {
-    return Tiles.Where(t => !PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsWalkable).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => !PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable()).OrderBy(t => Random.value).First().Value;
   }
   public Tile GetTileAtPosition(Vector2 pos) {
     if(Tiles.TryGetValue(pos, out var tile)) return tile;
@@ -116,7 +116,7 @@ public class GridManager : MonoBehaviour
         if(t.WalkCost == -1)
           continue;
 
-        if(t.OccupiedUnit != null && t.OccupiedUnit != this && t.OccupiedUnit.Team != tile.OccupiedUnit.Team) {
+        if(t.IsWalkable(tile.OccupiedUnit)) {
           if(includeEnemies)
             tiles.Add(t);
           continue;
@@ -196,7 +196,7 @@ public class GridManager : MonoBehaviour
       }
 
       foreach(Tile adjacent in GetAdjacentTiles(curTile)) {
-        if(!adjacent.IsWalkable)
+        if(!adjacent.IsWalkable(startTile.OccupiedUnit))
           continue;
         if(evaluated.Contains(adjacent))
           continue;
@@ -223,8 +223,14 @@ public class GridManager : MonoBehaviour
   }
 
   public int DistanceBetween(Tile startTile, Tile endTile, out Stack<Tile> path) {
-    if(PathfindToTile(startTile, endTile, out Stack<Tile> p)) {
-      path = p;
+    if(PathfindToTile(startTile, endTile, out path)) {
+      Stack<Tile> p = new Stack<Tile>();
+
+      foreach(Tile t in path) {
+        p.Push(t);
+      }
+
+
       int distance = 0;
       while(p.Count > 0) {
         distance += p.Pop().WalkCost;
@@ -234,6 +240,19 @@ public class GridManager : MonoBehaviour
     path = new Stack<Tile>();
     return -1;
   }
+
+  public Tile TraversePath(Stack<Tile> path, int distance) {
+    Tile tile = null;
+    int distanceR = distance;
+    while(path.Count > 0 && distanceR > 0) {
+      Tile curTile = path.Pop();
+      distanceR -= curTile.WalkCost;
+      if(distanceR >= 0)
+        tile = curTile;
+    }
+    return tile;
+  }
+
 
   public Tile GetClosestNeighborOfTile(Tile startTile, Tile checkTile, int range = 1) {
 
@@ -246,7 +265,7 @@ public class GridManager : MonoBehaviour
     Tile closestTile = null;
 
     foreach(Tile t in neighbors) {
-      if(!t.IsWalkable && t.OccupiedUnit != startTile.OccupiedUnit)
+      if(!t.IsStandable() && t.OccupiedUnit != startTile.OccupiedUnit)
         continue;
       if(PathfindToTile(startTile, t, out Stack<Tile> foundPath)) {
         int newDist = foundPath.Count;

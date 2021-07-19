@@ -13,6 +13,9 @@ public class CombatManager : MonoBehaviour
   }
 
   public static CombatManager Instance;
+  public CombatAI EnemyAI;
+
+
   public CombatState CurrentState;
 
 
@@ -27,8 +30,10 @@ public class CombatManager : MonoBehaviour
   }
 
   public void SetCombatState(CombatState state) {
-    CurrentState = state;
+    if(CurrentState == CombatState.Defeat || CurrentState == CombatState.Victory)
+      return;
 
+    CurrentState = state;
     switch(state) {
       case CombatState.GenerateMap:
         StartMapGeneration();
@@ -68,19 +73,28 @@ public class CombatManager : MonoBehaviour
     yield return StartCoroutine(UIManager.Instance.StartTurn(Team.Player));
   }
   public IEnumerator StartEnemyTurn() {
+    UnitManager.Instance.ResetEnemyUnits();
     yield return StartCoroutine(UIManager.Instance.StartTurn(Team.Enemy1));
-    //Do Enemy Unit actions
+    yield return StartCoroutine(DoEnemyActions());
     SetCombatState(CombatState.PlayerTurn);
   }
+
+  public IEnumerator DoEnemyActions() {
+    foreach(BaseUnit u in UnitManager.Instance.EnemyUnits) {
+      yield return StartCoroutine(EnemyAI.StartAIAction(u));
+      yield return new WaitForSeconds(0.5f);
+    }
+  }
+
+
   public void VictoryState() {
     Debug.Log("Win!");
   }
   public void DefeatState() {
     Debug.Log("Lose!");
   }
-  public void StartUnitAction(BaseUnit unit, Tile target) {
-    Debug.Log("Doing Move!");
-    unit.StartAction(target);
+  public void StartPlayerUnitAction(BaseUnit unit, Tile target) {
+    StartCoroutine(unit.StartAction(target));
     UnitManager.Instance.SetSelectedUnit(null);
   }
 

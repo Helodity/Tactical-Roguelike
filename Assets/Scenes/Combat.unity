@@ -332,6 +332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da0db559e63785446a554eab1778bd37, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  EnemyAI: {fileID: 11400000, guid: f32f50ef55069f14489f4218a2c59d44, type: 2}
   CurrentState: 0
 --- !u!4 &374353804
 Transform:
@@ -816,7 +817,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f000e9e67685e5649a6d8e45820fc8d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Width: 15
+  Width: 20
   Height: 8
   GrassTile: {fileID: -8100198083701285278, guid: df26237d9db26494abb4b8a5cc1dedf6, type: 3}
   MountainTile: {fileID: 157338230090087255, guid: f57e33f46365ae34abd57b7603677c5f, type: 3}

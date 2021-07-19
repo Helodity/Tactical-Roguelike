@@ -15,6 +15,14 @@ public class UnitManager : MonoBehaviour
 
   public List<BaseUnit> PlayerUnits = new List<BaseUnit>();
   public List<BaseUnit> EnemyUnits = new List<BaseUnit>();
+  public List<BaseUnit> ActiveUnits {
+    get {
+      var list = new List<BaseUnit>();
+      list.AddRange(PlayerUnits);
+      list.AddRange(EnemyUnits);
+      return list;
+    }
+  }
 
   private void Awake() {
     if(Instance == null)
@@ -94,6 +102,11 @@ public class UnitManager : MonoBehaviour
   public void ResetPlayerUnits() {
     for(int i = 0; i < PlayerUnits.Count; i++) {
       PlayerUnits[i].ResetActions();
+    }
+  }
+  public void ResetEnemyUnits() {
+    for(int i = 0; i < EnemyUnits.Count; i++) {
+      EnemyUnits[i].ResetActions();
     }
   }
 }
