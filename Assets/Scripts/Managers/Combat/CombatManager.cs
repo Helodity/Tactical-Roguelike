@@ -69,8 +69,9 @@ public class CombatManager : MonoBehaviour
   }
 
   public IEnumerator StartPlayerTurn() {
-    UnitManager.Instance.ResetPlayerUnits();
+    UnitManager.Instance.DisablePlayerUnits();
     yield return StartCoroutine(UIManager.Instance.StartTurn(Team.Player));
+    UnitManager.Instance.ResetPlayerUnits();
   }
   public IEnumerator StartEnemyTurn() {
     UnitManager.Instance.ResetEnemyUnits();

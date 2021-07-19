@@ -58,7 +58,7 @@ public class UnitManager : MonoBehaviour
       PlayerUnits.Add(spawnedUnit);
 
       var spawnTile = GridManager.Instance.GetPlayerSpawnTile();
-      spawnedUnit.SetTile(spawnTile);
+      spawnedUnit.SetStartingTile(spawnTile);
 
     }
   }
@@ -75,7 +75,7 @@ public class UnitManager : MonoBehaviour
       EnemyUnits.Add(spawnedUnit);
 
       var spawnTile = GridManager.Instance.GetEnemySpawnTile();
-      spawnedUnit.SetTile(spawnTile);
+      spawnedUnit.SetStartingTile(spawnTile);
     }
   }
 
@@ -101,12 +101,17 @@ public class UnitManager : MonoBehaviour
   }
   public void ResetPlayerUnits() {
     for(int i = 0; i < PlayerUnits.Count; i++) {
-      PlayerUnits[i].ResetActions();
+      PlayerUnits[i].SetActions(false);
+    }
+  }
+  public void DisablePlayerUnits() {
+    for(int i = 0; i < PlayerUnits.Count; i++) {
+      PlayerUnits[i].SetActions(true);
     }
   }
   public void ResetEnemyUnits() {
     for(int i = 0; i < EnemyUnits.Count; i++) {
-      EnemyUnits[i].ResetActions();
+      EnemyUnits[i].SetActions(false);
     }
   }
 }

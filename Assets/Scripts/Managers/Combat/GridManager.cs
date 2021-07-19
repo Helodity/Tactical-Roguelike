@@ -67,10 +67,10 @@ public class GridManager : MonoBehaviour
 
   //Tile Getters
   public Tile GetPlayerSpawnTile() {
-    return Tiles.Where(t => PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable()).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
   }
   public Tile GetEnemySpawnTile() {
-    return Tiles.Where(t => !PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable()).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => !PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
   }
   public Tile GetTileAtPosition(Vector2 pos) {
     if(Tiles.TryGetValue(pos, out var tile)) return tile;
@@ -92,6 +92,8 @@ public class GridManager : MonoBehaviour
 
   //Based from floodfill
   public List<Tile> GetTilesWithinRange(Tile tile, int range, bool includeEnemies = false) {
+    if(range == 0)
+      return new List<Tile>();
     Queue<Tile> toCheck = new Queue<Tile>();
     List<Tile> tiles = new List<Tile>();
     Dictionary<Tile, int> tileCosts = new Dictionary<Tile, int>();
@@ -196,7 +198,7 @@ public class GridManager : MonoBehaviour
       }
 
       foreach(Tile adjacent in GetAdjacentTiles(curTile)) {
-        if(!adjacent.IsWalkable(startTile.OccupiedUnit))
+        if(!adjacent.IsPassable(startTile.OccupiedUnit))
           continue;
         if(evaluated.Contains(adjacent))
           continue;
@@ -255,7 +257,6 @@ public class GridManager : MonoBehaviour
 
 
   public Tile GetClosestNeighborOfTile(Tile startTile, Tile checkTile, int range = 1) {
-
     List<Tile> neighbors = GetTilesWithinRange(checkTile, range, true);
 
     if(neighbors.Contains(startTile))
@@ -265,7 +266,7 @@ public class GridManager : MonoBehaviour
     Tile closestTile = null;
 
     foreach(Tile t in neighbors) {
-      if(!t.IsStandable() && t.OccupiedUnit != startTile.OccupiedUnit)
+      if(!t.IsStandable && t.OccupiedUnit != startTile.OccupiedUnit)
         continue;
       if(PathfindToTile(startTile, t, out Stack<Tile> foundPath)) {
         int newDist = foundPath.Count;

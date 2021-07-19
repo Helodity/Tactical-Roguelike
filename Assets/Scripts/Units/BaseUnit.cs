@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+//Cleaned
 public class BaseUnit : MonoBehaviour
 {
+  //Stats
   public string Name;
   public int MoveSpeed;
   public int AttackRange;
@@ -21,9 +23,11 @@ public class BaseUnit : MonoBehaviour
   public bool HasMoved;
   public bool HasAttacked;
 
+  #region Unity Functions
   private void Awake() {
     UnitRenderer = GetComponent<SpriteRenderer>();
   }
+  #endregion
 
   public void SetData(ScriptableUnit data) {
     gameObject.name = Name = data.Name;
@@ -46,32 +50,27 @@ public class BaseUnit : MonoBehaviour
     }
   }
   public void SetAccessibleTiles() {
-    if(!HasMoved) {
-      WalkableTiles = GetTilesWithinRange(MoveSpeed);
-    } else {
-      WalkableTiles = GetTilesWithinRange(0);
+    int moveRange = 0;
+    int attackRange = 0;
+    if(!HasMoved) { 
+      moveRange += MoveSpeed;
+      attackRange += MoveSpeed;
     }
     if(!HasAttacked) {
-      if(HasMoved)
-        AttackableTiles = GetTilesWithinRange(AttackRange, true);
-      else
-        AttackableTiles = GetTilesWithinRange(AttackRange + MoveSpeed, true);
-    } else {
-      AttackableTiles = GetTilesWithinRange(0);
+      attackRange += AttackRange;
     }
+    AttackableTiles = GridManager.Instance.GetTilesWithinRange(OccupiedTile, attackRange, true);
+    WalkableTiles = GridManager.Instance.GetTilesWithinRange(OccupiedTile, moveRange);
   }
-  public List<Tile> GetTilesWithinRange(int range, bool includeEnemies = false) {
-    return GridManager.Instance.GetTilesWithinRange(OccupiedTile, range, includeEnemies);
-  }
-  public bool IsTileAccessible(Tile t) {
+  public bool CanReachTile(Tile t) {
     return WalkableTiles.Contains(t) || AttackableTiles.Contains(t);
   }
-  public void TakeDamage(int amount) {
-    UnitManager.Instance.RemoveUnit(this);
-    Destroy(gameObject);
-  }
-  public void SetTile(Tile t) {
+  public void SetStartingTile(Tile t) {
     transform.position = t.transform.position;
+    t.SetUnit(this);
+    OccupiedTile = t;
+  }
+  public void SetCurrentTile(Tile t) {
     t.SetUnit(this);
     OccupiedTile = t;
   }
@@ -94,20 +93,15 @@ public class BaseUnit : MonoBehaviour
 
   #region Actions
   public IEnumerator StartAction(Tile target) {
-    if(WalkableTiles.Contains(target)) {
+    if(WalkableTiles.Contains(target))
       yield return StartCoroutine(DoAction(ActionType.Move, target));
-    }
-    if(AttackableTiles.Contains(target)) {
-      if(target.OccupiedUnit != null && target.OccupiedUnit.Team != Team) {
-        yield return StartCoroutine(DoAction(ActionType.Attack, target));
-      }
-    }
+    if(AttackableTiles.Contains(target) && target.ContainsEnemy(this))
+      yield return StartCoroutine(DoAction(ActionType.Attack, target));
   }
   IEnumerator DoAction(ActionType action, Tile target) {
     switch(action) {
       case ActionType.Move:
         yield return StartCoroutine(DoMovement(target));
-        HasMoved = true;
         break;
       case ActionType.Attack:
         yield return StartCoroutine(DoAttack(target));
@@ -117,31 +111,34 @@ public class BaseUnit : MonoBehaviour
   IEnumerator DoAttack(Tile target) {
     if(!HasMoved) {
       yield return StartCoroutine(DoMovement(GridManager.Instance.GetClosestNeighborOfTile(OccupiedTile, target, AttackRange)));
-      HasMoved = true;
+      HasMoved = true; //We don't care if the unit actually moved or not, just set it to true anyway
     }
-    target.OccupiedUnit.TakeDamage(1);
+    DealDamage(target.OccupiedUnit);
     HasAttacked = true;
   }
   IEnumerator DoMovement(Tile t) {
     if(OccupiedTile == t)
       yield break;
 
-    Stack<Tile> toMove = new Stack<Tile>();
-    if(OccupiedTile != null)
-      GridManager.Instance.PathfindToTile(OccupiedTile, t, out toMove);
-    else
-      transform.position = t.transform.position;
+    GridManager.Instance.PathfindToTile(OccupiedTile, t, out Stack<Tile> tilesToMoveTo);
+    SetCurrentTile(t);
 
-    while(toMove.Count > 0) {
+    while(tilesToMoveTo.Count > 0) {
       //TODO Add smoothing between movement
-      transform.position = toMove.Pop().transform.position;
+      transform.position = tilesToMoveTo.Pop().transform.position;
       yield return new WaitForSeconds(.1f);
     }
-    t.SetUnit(this);
-    OccupiedTile = t;
+    HasMoved = true;
   }
-  public void ResetActions() {
-    HasMoved = HasAttacked = false;
+  public void SetActions(bool used) {
+    HasMoved = HasAttacked = used;
+  }
+  void DealDamage(BaseUnit target) {
+    target.TakeDamage(1);
+  }
+  public void TakeDamage(int amount) {
+    UnitManager.Instance.RemoveUnit(this);
+    Destroy(gameObject);
   }
   #endregion
 }

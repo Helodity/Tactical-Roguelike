@@ -9,8 +9,6 @@ public class ScriptableUnit : ScriptableObject
   public int MoveSpeed;
   public int AttackRange;
   public Sprite Sprite;
-
-
   public Team Team;
 }
 public enum Team {

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+//Cleaned
 public abstract class Tile : MonoBehaviour
 {
   public Vector2Int Position;
@@ -13,85 +14,78 @@ public abstract class Tile : MonoBehaviour
   public BaseUnit OccupiedUnit;
   public PathNode PathData;
 
-  public bool IsWalkable(BaseUnit byUnit) {
-    if(WalkCost == -1)
-      return false;
+  public bool IsStandable => WalkCost != -1 && OccupiedUnit == null;
 
-    if(OccupiedUnit != null && OccupiedUnit.Team != byUnit.Team)
-      return false;
-
-    return true;
+  public bool IsPassable(BaseUnit by) {
+    return WalkCost != -1 && !ContainsEnemy(by);
   }
-  public bool IsStandable() {
-    if(WalkCost == -1)
-      return false;
-
-    if(OccupiedUnit != null)
-      return false;
-
-    return true;
+  public bool ContainsEnemy(BaseUnit of) {
+    return OccupiedUnit != null && of.Team != OccupiedUnit.Team;
   }
 
-  public virtual void Init(int x, int y) {
-    SetPosition(x, y);
+  #region Initialize
+  public void Init(int x, int y) {
+    InitPosition(x, y);
     InitRenderer();
     InitPath();
   }
-
-  protected virtual void SetPosition(int x, int y) {
+  protected virtual void InitPosition(int x, int y) {
     Position = new Vector2Int(x, y);
   }
   protected virtual void InitRenderer() {
     Renderer.color = BaseColor;
   }
-
   protected virtual void InitPath() {
     PathData = new PathNode();
   }
+  #endregion
 
-
-
+  #region Unity Functions
   void OnMouseEnter() {
     CursorHighlight.SetActive(true);
     if(OccupiedUnit != null)
       OccupiedUnit.StartHighlight();
   }
-
   void OnMouseExit() {
     CursorHighlight.SetActive(false);
     if(OccupiedUnit != null)
       OccupiedUnit.EndHighlight();
   }
-
   private void OnMouseDown() {
     if(CombatManager.Instance.CurrentState != CombatManager.CombatState.PlayerTurn) return;
 
     if(OccupiedUnit != null) {
       if(OccupiedUnit.Team == Team.Player) {
-        UnitManager.Instance.SetSelectedUnit(OccupiedUnit);
+        UnitManager.Instance.SetSelectedUnit(OccupiedUnit == UnitManager.Instance.SelectedPlayer ? null : OccupiedUnit); // Will need to change for healing (whenever that's added)
         return;
       }
     }
+
     if(UnitManager.Instance.SelectedPlayer != null) {
-      if(UnitManager.Instance.SelectedPlayer.IsTileAccessible(this)) {
+      if(UnitManager.Instance.SelectedPlayer.CanReachTile(this)) {
         CombatManager.Instance.StartPlayerUnitAction(UnitManager.Instance.SelectedPlayer, this);
       }
     }
+
     UnitManager.Instance.SetSelectedUnit(null);
   }
+  #endregion
 
-  public void SetUnit(BaseUnit unit) {
-    if(unit.OccupiedTile != null)
-      unit.OccupiedTile.OccupiedUnit = null;
-    OccupiedUnit = unit;
-  }
+  #region Visuals
   public void ShowWalkable(bool toShow) {
     MovementHighlight.SetActive(toShow);
   }
   public void ShowAttackable(bool toShow) {
     AttackableHighlight.SetActive(toShow);
   }
+  #endregion
+  public void SetUnit(BaseUnit unit) {
+    if(unit.OccupiedTile != null)
+      unit.OccupiedTile.OccupiedUnit = null;
+    OccupiedUnit = unit;
+  }
 }
+
 //Dont bother to store location or walkable info here, it's all in the tile class.
 public class PathNode {
   public int hCost;

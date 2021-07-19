@@ -23,6 +23,7 @@ public class Map {
     ImpassablePoints = new List<Vector2Int>();
     GenerateMap(rooms, maxRoomSize);
   }
+
   //Bro perlin noise has no reason to work worse than this, surely i can do some scale shit to get a similar thing to this???
   void GenerateMap(int roomAmt, int maxRoomSize) {
     //Generate the "rooms"
@@ -63,6 +64,7 @@ public class Map {
       }
     }
 
+    HeroSpawn = accessiblePoints.OrderBy(t => Random.value).First();
   }
   public List<Vector2Int> GetReachablePositions(Vector2Int pos) {
     Queue<Vector2Int> toCheck = new Queue<Vector2Int>();

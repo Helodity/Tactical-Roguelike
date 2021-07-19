@@ -36,7 +36,6 @@ public class CombatAI : MonoBehaviour
       if(!unit.AttackableTiles.Contains(targetTile))
         targetTile = GridManager.Instance.TraversePath(path, unit.MoveSpeed);
     }
-    Debug.Log(targetTile);
     if(targetTile != null) {
       yield return StartCoroutine(unit.StartAction(targetTile));
     }

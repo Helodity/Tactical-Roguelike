@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TestPlayer
   m_EditorClassIdentifier: 
   Name: Bill
-  MoveSpeed: 5
-  AttackRange: 2
+  MoveSpeed: 4
+  AttackRange: 1
   Sprite: {fileID: 21300000, guid: d8db070ccaf238d4f9a9662b026bb52c, type: 3}
   Team: 0
