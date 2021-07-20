@@ -28,7 +28,13 @@ public class GridManager : MonoBehaviour
   }
 
   //Map Generation / Spawning
-  public void GenerateGrid() {
+  public void CreateMap() {
+    GenerateGrid();
+    UnitManager.Instance.SpawnPlayerUnits();
+    UnitManager.Instance.SpawnEnemyUnits();
+  }
+
+  void GenerateGrid() {
     Tiles = new Dictionary<Vector2, Tile>();
 
     if(CurrentMap == null)

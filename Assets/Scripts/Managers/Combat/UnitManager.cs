@@ -82,7 +82,7 @@ public class UnitManager : MonoBehaviour
   public void RemoveUnit(BaseUnit unit) {
     PlayerUnits.Remove(unit);
     EnemyUnits.Remove(unit);
-    CombatManager.Instance.CheckForGameEnd();
+    CombatLoopHandler.Instance.CheckForGameEnd();
   }
 
   protected List<ScriptableUnit> GetUnits(Team team) {

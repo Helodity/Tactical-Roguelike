@@ -12,6 +12,6 @@ public class StateTracker : MonoBehaviour
   }
 
   private void Update() {
-    text.text = "State: " + CombatManager.Instance.CurrentState;
+    text.text = "State: " + CombatLoopHandler.Instance.CurrentState;
   }
 }

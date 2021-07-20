@@ -2,17 +2,17 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CombatManager : MonoBehaviour
-{
-  public enum CombatState {
-    GenerateMap,
-    PlayerTurn,
-    EnemyTurn,
-    Victory,
-    Defeat
-  }
+public enum CombatState {
+  Init,
+  PlayerTurn,
+  EnemyTurn,
+  Victory,
+  Defeat
+}
 
-  public static CombatManager Instance;
+public class CombatLoopHandler : MonoBehaviour
+{
+  public static CombatLoopHandler Instance;
   public CombatAI EnemyAI;
 
 
@@ -26,7 +26,7 @@ public class CombatManager : MonoBehaviour
       Destroy(gameObject);
   }
   private void Start() {
-    SetCombatState(CombatState.GenerateMap);
+    SetCombatState(CombatState.Init);
   }
 
   public void SetCombatState(CombatState state) {
@@ -35,8 +35,8 @@ public class CombatManager : MonoBehaviour
 
     CurrentState = state;
     switch(state) {
-      case CombatState.GenerateMap:
-        StartMapGeneration();
+      case CombatState.Init:
+        InitCombat();
         break;
       case CombatState.PlayerTurn:
         StartCoroutine(StartPlayerTurn());
@@ -52,22 +52,10 @@ public class CombatManager : MonoBehaviour
         break;
     }
   }
-
-  public void CheckForGameEnd() {
-    if(UnitManager.Instance.PlayerUnits.Count == 0)
-      SetCombatState(CombatState.Defeat);
-    else if(UnitManager.Instance.EnemyUnits.Count == 0)
-      SetCombatState(CombatState.Victory);
-  }
-
-
-  public void StartMapGeneration() {
-    GridManager.Instance.GenerateGrid();
-    UnitManager.Instance.SpawnPlayerUnits();
-    UnitManager.Instance.SpawnEnemyUnits();
+  public void InitCombat() {
+    GridManager.Instance.CreateMap();
     SetCombatState(CombatState.PlayerTurn);
   }
-
   public IEnumerator StartPlayerTurn() {
     UnitManager.Instance.DisablePlayerUnits();
     yield return StartCoroutine(UIManager.Instance.StartTurn(Team.Player));
@@ -79,30 +67,27 @@ public class CombatManager : MonoBehaviour
     yield return StartCoroutine(DoEnemyActions());
     SetCombatState(CombatState.PlayerTurn);
   }
-
-  public IEnumerator DoEnemyActions() {
-    foreach(BaseUnit u in UnitManager.Instance.EnemyUnits) {
-      yield return StartCoroutine(EnemyAI.StartAIAction(u));
-      yield return new WaitForSeconds(0.5f);
-    }
-  }
-
-
   public void VictoryState() {
     Debug.Log("Win!");
   }
   public void DefeatState() {
     Debug.Log("Lose!");
   }
+
+  public void CheckForGameEnd() {
+    if(UnitManager.Instance.PlayerUnits.Count == 0)
+      SetCombatState(CombatState.Defeat);
+    else if(UnitManager.Instance.EnemyUnits.Count == 0)
+      SetCombatState(CombatState.Victory);
+  }
+  public IEnumerator DoEnemyActions() {
+    foreach(BaseUnit u in UnitManager.Instance.EnemyUnits) {
+      yield return StartCoroutine(EnemyAI.StartAIAction(u));
+      yield return new WaitForSeconds(0.5f);
+    }
+  }
   public void StartPlayerUnitAction(BaseUnit unit, Tile target) {
     StartCoroutine(unit.StartAction(target));
-    UnitManager.Instance.SetSelectedUnit(null);
-  }
-
-  public void PassPlayerTurn() {
-    if(CurrentState != CombatState.PlayerTurn)
-      return;
-    SetCombatState(CombatState.EnemyTurn);
     UnitManager.Instance.SetSelectedUnit(null);
   }
 }

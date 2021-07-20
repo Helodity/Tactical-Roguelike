@@ -48,4 +48,10 @@ public class UIManager : MonoBehaviour
         yield return null;
 
   }
+  public void PassPlayerTurn() {
+    if(CombatLoopHandler.Instance.CurrentState != CombatState.PlayerTurn)
+      return;
+    CombatLoopHandler.Instance.SetCombatState(CombatState.EnemyTurn);
+    UnitManager.Instance.SetSelectedUnit(null);
+  }
 }

@@ -52,7 +52,7 @@ public abstract class Tile : MonoBehaviour
       OccupiedUnit.EndHighlight();
   }
   private void OnMouseDown() {
-    if(CombatManager.Instance.CurrentState != CombatManager.CombatState.PlayerTurn) return;
+    if(CombatLoopHandler.Instance.CurrentState != CombatState.PlayerTurn) return;
 
     if(OccupiedUnit != null) {
       if(OccupiedUnit.Team == Team.Player) {
@@ -63,7 +63,7 @@ public abstract class Tile : MonoBehaviour
 
     if(UnitManager.Instance.SelectedPlayer != null) {
       if(UnitManager.Instance.SelectedPlayer.CanReachTile(this)) {
-        CombatManager.Instance.StartPlayerUnitAction(UnitManager.Instance.SelectedPlayer, this);
+        CombatLoopHandler.Instance.StartPlayerUnitAction(UnitManager.Instance.SelectedPlayer, this);
       }
     }
 
