@@ -14,7 +14,7 @@ public static class ThemeLoader
   }
 
   public static Theme GetRandomTheme() {
-    return GetThemes().OrderBy(r => Random.value).First();
+    return GetThemes().GetRandomItem();
   }
 
   static List<Theme> LoadThemes() {

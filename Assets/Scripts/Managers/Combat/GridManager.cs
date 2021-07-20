@@ -60,10 +60,10 @@ public class GridManager : MonoBehaviour
 
   //Tile Getters
   public Tile GetPlayerSpawnTile() {
-    return Tiles.Where(t => CurrentMap.PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => CurrentMap.PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).GetRandomItem().Value;
   }
   public Tile GetEnemySpawnTile() {
-    return Tiles.Where(t => !CurrentMap.PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).OrderBy(t => Random.value).First().Value;
+    return Tiles.Where(t => !CurrentMap.PointIsWithinHeroSpawn((int)t.Key.x, (int)t.Key.y) && t.Value.IsStandable).GetRandomItem().Value;
   }
   public Tile GetTileAtPosition(Vector2 pos) {
     if(Tiles.TryGetValue(pos, out var tile)) return tile;

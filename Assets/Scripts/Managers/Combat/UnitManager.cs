@@ -68,7 +68,7 @@ public class UnitManager : MonoBehaviour
     List<ScriptableUnit> enemyUnits = GetUnits(Team.Enemy1);
     for(int i = 0; i < amount; i++) {
 
-      var unitData = GetRandomUnit(enemyUnits);
+      var unitData = enemyUnits.GetRandomItem();
       var spawnedUnit = Instantiate(UnitPrefab);
       spawnedUnit.SetData(unitData);
 
@@ -85,9 +85,6 @@ public class UnitManager : MonoBehaviour
     CombatManager.Instance.CheckForGameEnd();
   }
 
-  private ScriptableUnit GetRandomUnit(List<ScriptableUnit> units) {
-    return units.OrderBy(u => Random.value).First();
-  }
   protected List<ScriptableUnit> GetUnits(Team team) {
     return SpawnableUnits.Where(u => u.Team == team).ToList();
   }

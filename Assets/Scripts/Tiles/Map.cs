@@ -39,9 +39,8 @@ public class Map {
       curRoom.Add(curCenter);
 
       for(int i = 0; i < maxRoomSize; i++) {
-        Vector2Int selectedPoint = curRoom.OrderBy(t => Random.value).First();
-        Vector2Int newPoint = GridManager.Instance.GetAdjacentPositions(selectedPoint).OrderBy(t => Random.value).First();
-
+        Vector2Int selectedPoint = curRoom.GetRandomItem();
+        Vector2Int newPoint = GridManager.Instance.GetAdjacentPositions(selectedPoint).GetRandomItem();
         if(ImpassablePoints.Contains(newPoint) || curRoom.Contains(newPoint))
           continue;
 
