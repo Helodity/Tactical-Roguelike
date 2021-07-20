@@ -11,8 +11,6 @@ public class GridManager : MonoBehaviour
 
   [SerializeField] public int Width, Height;
 
-  public List<Theme> UsableThemes;
-
   [SerializeField] private Transform CameraTransform;
   [SerializeField] private Transform TilesParent;
 
@@ -27,8 +25,6 @@ public class GridManager : MonoBehaviour
       Instance = this;
     else
       Destroy(gameObject);
-
-    UsableThemes = Resources.LoadAll<Theme>("Themes").ToList();
   }
 
   //Map Generation / Spawning

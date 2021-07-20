@@ -18,7 +18,7 @@ public class Map {
     Height = height;
     HeroSpawn = new Vector2Int(Random.Range(1, Width - 1), Random.Range(1, Height - 1));
     ImpassablePoints = new List<Vector2Int>();
-    Theme = GridManager.Instance.UsableThemes.OrderBy(r => Random.value).First();
+    Theme = ThemeLoader.GetRandomTheme();
     GenerateMap(rooms, maxRoomSize);
   }
 
