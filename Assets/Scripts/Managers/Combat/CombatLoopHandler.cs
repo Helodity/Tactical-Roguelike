@@ -67,6 +67,12 @@ public class CombatLoopHandler : MonoBehaviour
     yield return StartCoroutine(DoEnemyActions());
     SetCombatState(CombatState.PlayerTurn);
   }
+  public IEnumerator DoEnemyActions() {
+    foreach(BaseUnit u in UnitManager.Instance.EnemyUnits) {
+      yield return StartCoroutine(EnemyAI.StartAIAction(u));
+      yield return new WaitForSeconds(0.5f);
+    }
+  }
   public void VictoryState() {
     Debug.Log("Win!");
   }
@@ -79,12 +85,6 @@ public class CombatLoopHandler : MonoBehaviour
       SetCombatState(CombatState.Defeat);
     else if(UnitManager.Instance.EnemyUnits.Count == 0)
       SetCombatState(CombatState.Victory);
-  }
-  public IEnumerator DoEnemyActions() {
-    foreach(BaseUnit u in UnitManager.Instance.EnemyUnits) {
-      yield return StartCoroutine(EnemyAI.StartAIAction(u));
-      yield return new WaitForSeconds(0.5f);
-    }
   }
   public void StartPlayerUnitAction(BaseUnit unit, Tile target) {
     StartCoroutine(unit.StartAction(target));
