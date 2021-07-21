@@ -1,0 +1,20 @@
+- Map.cs
+	- Split into 3 classes, a data container, one with the actual map (tiles, units, etc), and a third for map generation
+		- Data Container (ScriptableMap.cs)
+			- Contains
+				- Dimensions
+				- Unit spawns (and the type that spawns there)
+				- Nonstandard Tile locations (impassible, difficult, etc)
+				- Theme
+			- Is used to create a CombatMap
+			- Is a scriptable object
+		- Actual Map (CombatMap.cs)
+			- Contains
+				- Tiles (2d array or dictionary)
+				- Alive units (and individual lists for enemies and players)
+				- Dimensions
+				- Theme
+			- SetData() function which sets the data from a ScriptableMap.
+		- Terrain Generation (MapGenerator.cs)
+			- Static class?
+			- Uses an algorithm (perlin noise or rooms) to create a ScriptableMap
