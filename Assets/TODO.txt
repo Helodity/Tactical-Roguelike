@@ -1,20 +1,45 @@
-- Map.cs
-	- Split into 3 classes, a data container, one with the actual map (tiles, units, etc), and a third for map generation
-		- Data Container (ScriptableMap.cs)
-			- Contains
-				- Dimensions
-				- Unit spawns (and the type that spawns there)
-				- Nonstandard Tile locations (impassible, difficult, etc)
-				- Theme
-			- Is used to create a CombatMap
-			- Is a scriptable object
-		- Actual Map (CombatMap.cs)
-			- Contains
-				- Tiles (2d array or dictionary)
-				- Alive units (and individual lists for enemies and players)
-				- Dimensions
-				- Theme
-			- SetData() function which sets the data from a ScriptableMap.
-		- Terrain Generation (MapGenerator.cs)
-			- Static class?
-			- Uses an algorithm (perlin noise or rooms) to create a ScriptableMap
+NOTE: only combat system changes are added here.
+- Refactors
+	- Map.cs
+		- Split into 3 classes, a data container, one with the actual map (tiles, units, etc), and a third for map generation
+			- Data Container (ScriptableMap.cs)
+				- Contains
+					- Dimensions
+					- Unit spawns (and the type that spawns there)
+					- Nonstandard Tile locations (impassible, difficult, etc)
+					- Theme
+				- Is used to create a CombatMap
+				- Is a scriptable object
+			- Actual Map (CombatMap.cs)
+				- Contains
+					- Tiles (2d array or dictionary)
+					- Alive units (and individual lists for enemies and players)
+					- Dimensions
+					- Theme
+				- SetData() function which sets the data from a ScriptableMap.
+			- Terrain Generation (MapGenerator.cs)
+				- Static class?
+				- Uses an algorithm (perlin noise or rooms) to create a ScriptableMap
+	- CombatLoopHandler.cs
+		- Things to think about:
+			- Ways to wait for the start turn animation to finish before giving control to the player
+	- Some class for handling user input
+		- Can choose player actions via a ui
+	- UnitManager should be unused
+- Additions
+	- Units
+		- Movement
+			- Show unit range on hover
+				- Only show selected unit's range
+			- Show arrow for action path
+		- Actions
+			- Use items from Inventory
+				- Weapons
+					- Each has a custom range (min and max)
+				- Stat potions
+		- Stats
+			- Each unit has hp, attack, defense, magic attack, magic defense, and movespeed
+				- Attack range is determined by weapons
+				- Can be buffed/debuffed by tiles
+	- Tiles
+		- Replace OccupiedUnit with OccupiedObject
