@@ -33,8 +33,7 @@ public class UIManager : MonoBehaviour
       case Team.Player:
         TurnText.text = "Player's turn";
         break;
-      case Team.Enemy1:
-      case Team.Enemy2:
+      case Team.Enemy:
         TurnText.text = "Enemy's turn";
         break;
     }

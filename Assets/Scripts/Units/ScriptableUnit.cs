@@ -13,6 +13,5 @@ public class ScriptableUnit : ScriptableObject
 }
 public enum Team {
   Player,
-  Enemy1,
-  Enemy2
+  Enemy,
 }

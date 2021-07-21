@@ -63,7 +63,7 @@ public class CombatLoopHandler : MonoBehaviour
   }
   public IEnumerator StartEnemyTurn() {
     UnitManager.Instance.ResetEnemyUnits();
-    yield return StartCoroutine(UIManager.Instance.StartTurn(Team.Enemy1));
+    yield return StartCoroutine(UIManager.Instance.StartTurn(Team.Enemy));
     yield return StartCoroutine(DoEnemyActions());
     SetCombatState(CombatState.PlayerTurn);
   }

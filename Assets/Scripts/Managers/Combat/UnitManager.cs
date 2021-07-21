@@ -42,8 +42,7 @@ public class UnitManager : MonoBehaviour
       case Team.Player:
         SpawnPlayerUnits();
         break;
-      case Team.Enemy1:
-      case Team.Enemy2:
+      case Team.Enemy:
         SpawnEnemyUnits();
         break;
     }
@@ -65,7 +64,7 @@ public class UnitManager : MonoBehaviour
   public void SpawnEnemyUnits() {
 
     int amount = 3;
-    List<ScriptableUnit> enemyUnits = GetUnits(Team.Enemy1);
+    List<ScriptableUnit> enemyUnits = GetUnits(Team.Enemy);
     for(int i = 0; i < amount; i++) {
 
       var unitData = enemyUnits.GetRandomItem();

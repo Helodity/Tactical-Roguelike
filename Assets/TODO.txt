@@ -43,3 +43,5 @@ NOTE: only combat system changes are added here.
 				- Can be buffed/debuffed by tiles
 	- Tiles
 		- Replace OccupiedUnit with OccupiedObject
+- Bugs
+	- Enemies can share tiles

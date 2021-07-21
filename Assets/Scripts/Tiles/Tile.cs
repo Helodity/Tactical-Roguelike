@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-//Cleaned
 public abstract class Tile : MonoBehaviour
 {
   public Vector2Int Position;
@@ -17,6 +16,8 @@ public abstract class Tile : MonoBehaviour
   public bool IsStandable => WalkCost != -1 && OccupiedUnit == null;
 
   public bool IsPassable(BaseUnit by) {
+    if(by == null)
+      return WalkCost != -1;
     return WalkCost != -1 && !ContainsEnemy(by);
   }
   public bool ContainsEnemy(BaseUnit of) {

@@ -206,8 +206,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 374353803}
-        m_TargetAssemblyTypeName: CombatManager, Assembly-CSharp
+      - m_Target: {fileID: 1609146771}
+        m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
         m_MethodName: PassPlayerTurn
         m_Mode: 1
         m_Arguments:
@@ -833,9 +833,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Width: 20
   Height: 8
-  GrassTile: {fileID: -8100198083701285278, guid: df26237d9db26494abb4b8a5cc1dedf6, type: 3}
-  MountainTile: {fileID: 157338230090087255, guid: f57e33f46365ae34abd57b7603677c5f, type: 3}
-  SpawnTile: {fileID: -7734838793712787518, guid: f48864e5f3b1b0b4693cdc668e1a5462, type: 3}
   CameraTransform: {fileID: 524841261}
   TilesParent: {fileID: 507018047}
   RoomAmount: 2
